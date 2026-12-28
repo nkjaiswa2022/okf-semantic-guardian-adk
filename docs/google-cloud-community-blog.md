@@ -1,62 +1,51 @@
-# Stop NL2SQL Hallucinations: Building an Enterprise KPI Governance Agent with Google ADK and the Open Knowledge Format (OKF)
+# Grounding Enterprise AI Agents with the Open Knowledge Format (OKF) and Google ADK
 
-*How to combine multi-agent Flash/Pro routing, progressive disclosure, Human-in-the-Loop guardrails, and OpenTelemetry tracing to serve trustworthy enterprise analytics.*
+*Why the agentic semantic layer needs git-native, progressively disclosed knowledge — and how to build a multi-agent KPI governance system with Google's Agent Development Kit.*
 
-**Tags:** `Google Cloud`, `Agent Development Kit`, `Gemini`, `Data Governance`, `NL2SQL`, `Open Knowledge Format`
-
----
-
-## The Enterprise KPI Drift Problem
-
-Ask Finance and Marketing the same simple question — *"What is our Net Margin?"* or *"How many Active Customers do we have?"* — and you will often get two different numbers.
-
-In our synthetic enterprise dataset:
-* **Finance (Certified)** defines **Net Margin** on completed orders after deducting discounts, refunds, and COGS — excluding Marketing CAC (tracked under OpEx). Result: **55.38%**.
-* **Marketing (Draft)** defines **Net Margin** by subtracting allocated Marketing CAC from gross revenue and COGS, without deducting discounts or refunds. Result: a conflicting number.
-* **Active Customer** diverges just as sharply: Finance requires a completed order in the last 90 days (`is_churned = 0`), while Marketing counts any portal login in the last 30 days.
-
-When you point a standard Natural-Language-to-SQL (NL2SQL) agent directly at raw warehouse tables, it has no way of knowing which formula is authoritative. Worse, when asked about an undocumented KPI like *Customer Lifetime Value (LTV)*, many agents happily invent a plausible-sounding SQL query and present a hallucinated answer with complete confidence.
-
-## Why Open Knowledge Format (OKF) + Google ADK?
-
-The [Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format) is an open, vendor-neutral specification for storing enterprise catalog and semantic knowledge as human-readable **Markdown files with YAML frontmatter**, structured around an `index.md` **progressive disclosure** entry point and explicit `trust_tier` / freshness metadata.
-
-Pairing OKF with Google's **Agent Development Kit (ADK)** lets us separate governance concerns across specialized agents, route lightweight vs. reasoning-heavy work across **Gemini 2.5 Flash** and **Gemini 2.5 Pro**, and enforce deterministic security and Human-in-the-Loop (HITL) policies at the tool boundary.
+**Tags:** `Google Cloud`, `Open Knowledge Format`, `Agent Development Kit`, `Gemini`, `Semantic Layer`, `Data Governance`, `NL2SQL`
 
 ---
 
-## Architecture: OKF Semantic Guardian
+## Why Enterprise Data Agents Still Hallucinate
 
-```mermaid
-flowchart TD
-    User["Business User / Data Steward"] --> Coord["semantic_coordinator<br/>(gemini-2.5-flash)<br/>Intent Router & Session State"]
-    Coord -->|CURATE_OKF| Curator["okf_curator_agent<br/>(gemini-2.5-pro)<br/>OKF YAML+MD Synthesis"]
-    Coord -->|AUDIT_CONFLICTS| Validator["conflict_validator_agent<br/>(gemini-2.5-flash)<br/>Schema & Conflict Audit"]
-    Coord -->|QUERY_KPI| Query["governed_query_agent<br/>(gemini-2.5-pro)<br/>Progressive Disclosure NL2SQL"]
-    Curator --> HITL["ADK before_tool_callback<br/>HITL Stop + PII Scrubber + OTel"]
-    Validator --> HITL
-    Query --> HITL
-    HITL --> OKF[("okf_bundle/<br/>index.md -> metrics/ & tables/")]
-    HITL --> DB[("Warehouse<br/>BigQuery / SQLite")]
-```
+Most teams discover the same painful lesson when they connect an AI agent to an enterprise data warehouse: **giving an LLM access to raw table schemas is not enough.**
 
-### Flash vs. Pro Model Routing
+Ask Finance and Marketing the same straightforward question — *"What is our Net Margin?"* or *"How many Active Customers do we have?"* — and you will routinely get conflicting answers:
 
-Not every step in an enterprise agent workflow needs the heaviest reasoning model. We define an explicit `ModelRoutingPolicy` in `agents/config.py`:
+* **Finance** calculates **Net Margin** on completed orders after deducting discounts, refunds, and COGS, keeping marketing acquisition costs under OpEx.
+* **Marketing** calculates **Net Margin** by subtracting allocated marketing CAC from gross revenue and COGS, without deducting discounts or refunds.
+* **Active Customer** diverges just as sharply: Finance requires a completed purchase within the last 90 days (`is_churned = 0`), while Marketing counts any portal login in the last 30 days.
 
-* **`semantic_coordinator` (`gemini-2.5-flash`)** — Low-latency intent router classifying requests into `CURATE_OKF`, `AUDIT_CONFLICTS`, or `QUERY_KPI`.
-* **`conflict_validator_agent` (`gemini-2.5-flash`)** — Fast frontmatter validation, cross-department KPI formula conflict detection, and read-only SQL dry-runs.
-* **`okf_curator_agent` (`gemini-2.5-pro`)** — Deep synthesis of raw DDL + departmental policy documents into OKF v0.3 YAML+Markdown concepts.
-* **`governed_query_agent` (`gemini-2.5-pro`)** — Progressive disclosure traversal (`index.md` → concept `.md`), trust-tier enforcement, and grounded analytics with mandatory citations.
+Point a standard Natural-Language-to-SQL (NL2SQL) agent at raw DDL (`dim_customers`, `fact_orders`, `fact_subscriptions`) and two failure modes emerge immediately:
+1. **Silent KPI drift:** The agent guesses one formula without surfacing that departments disagree — or mixes columns from incompatible definitions.
+2. **Confident hallucination:** When asked about an uncertified or undefined metric (such as *Customer Lifetime Value payback period*), the model invents a plausible-looking SQL query rather than refusing.
+
+Traditional RAG doesn't fully solve this either. Chunking wikis and SQL docs into vector embeddings strips away structural relationships, trust levels, and freshness guarantees. Meanwhile, proprietary data catalogs often lock business semantics behind heavy APIs that lack the narrative context agents need to reason reliably.
 
 ---
 
-## Five Production Patterns That Make It Enterprise-Ready
+## Enter the Open Knowledge Format (OKF): A Semantic Layer Built for Agents
 
-### 1. Progressive Disclosure & Mandatory Refusals
-Instead of stuffing dozens of raw `CREATE TABLE` schemas into the prompt window, `governed_query_agent` always calls `query_okf_progressive_disclosure` to inspect `okf_bundle/index.md` first and open only the matching concept `.md` files.
+The [Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format) is an open, vendor-neutral specification introduced by Google Cloud for packaging enterprise catalog metadata, business metrics, and operational context specifically for AI agents.
 
-Each OKF metric document carries strict YAML frontmatter validated by Pydantic v2 (`extra="forbid"`):
+Instead of hiding semantics in opaque databases or scattering them across unstructured vector chunks, OKF represents knowledge as a **git-native bundle of Markdown files with structured YAML frontmatter**.
+
+### Four Reasons OKF Matters for the Agentic Semantic Layer
+
+1. **Progressive Disclosure via `index.md`:** Rather than stuffing hundreds of table schemas and metric definitions into a prompt window, an agent inspects a lightweight `index.md` entry point first and opens only the specific `metrics/*.md` or `tables/*.md` concepts relevant to the question. This keeps context windows small, deterministic, and cost-efficient.
+2. **Traversable Graphs Over Blind Vector Chunks:** Every OKF concept explicitly links to its underlying source tables, owner, and related definitions. Agents intentionally *traverse* the semantic graph (`index.md` → metric concept → source table concept) instead of relying on fuzzy similarity search.
+3. **Trust Tiers & Freshness as First-Class Metadata:** OKF frontmatter encodes governance directly alongside the formula — `trust_tier` (`certified`, `draft`, `deprecated`), `owner`, `freshness_sla_hours`, and `last_verified_at`. An agent can deterministically distinguish a CFO-certified KPI from an unreviewed departmental draft.
+4. **Metadata-as-Code & Vendor Neutrality:** Because OKF bundles are plain text, they live in Git alongside your pipelines and Terraform, go through pull-request reviews, and work natively with any agent framework — including Google's Agent Development Kit (ADK).
+
+---
+
+## Building an OKF-Powered Semantic Layer with Google ADK
+
+To show how these principles work together in practice, we built [**OKF Semantic Guardian**](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk) — an open-source reference implementation using Google ADK, Gemini 2.5, and 100% synthetic enterprise warehouse data.
+
+### Step 1: Structure Your OKF Knowledge Bundle
+
+At the heart of the repository is [`okf_bundle/`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/tree/main/okf_bundle), anchored by [`okf_bundle/index.md`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/okf_bundle/index.md). Each KPI lives in its own Markdown concept file with strict YAML frontmatter (for example, [`okf_bundle/metrics/net_margin_finance.md`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/okf_bundle/metrics/net_margin_finance.md)):
 
 ```yaml
 ---
@@ -72,17 +61,75 @@ last_verified_at: "2026-12-20T00:00:00Z"
 source_tables:
   - "fact_orders"
 formula_expression: "(SUM(gross_revenue - discount_amount - refund_amount) - SUM(cogs)) / NULLIF(SUM(gross_revenue - discount_amount - refund_amount), 0)"
+certified_sql: |
+  SELECT
+    ROUND(
+      (SUM(gross_revenue - discount_amount - refund_amount) - SUM(cogs))
+      / NULLIF(SUM(gross_revenue - discount_amount - refund_amount), 0),
+      4
+    ) AS net_margin
+  FROM fact_orders
+  WHERE order_status = 'completed'
 ---
 ```
 
-* If a **`certified`** concept exists, the agent executes its read-only SQL and cites `[metric.net_margin.finance | certified | metrics/net_margin_finance.md]`, while also warning if a competing `draft` exists.
-* If **no verified OKF concept exists** (e.g., someone asks for *LTV payback period*), the agent refuses rather than hallucinating:
-  > `REFUSAL [NO_VERIFIED_OKF_CONCEPT]: No OKF concept in index.md matches 'What is our Customer Lifetime Value (LTV) ratio?'.`
+Alongside this certified definition sits Marketing's competing [`net_margin_marketing.md`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/okf_bundle/metrics/net_margin_marketing.md) marked `trust_tier: "draft"`, giving the agent system real cross-department divergence to detect and govern.
 
-### 2. Human-in-the-Loop (HITL) Write Protection via ADK Callbacks
-An agent should never silently overwrite certified KPI definitions or mutate the enterprise semantic layer. Using ADK's `before_tool_callback` (`agents/plugins/guardrails.py`), any mutating OKF tool (`curate_okf_concept_document`, `rebuild_okf_index`, `approve_kpi_resolution_proposal`) is intercepted before execution:
+---
+
+### Step 2: Design a 4-Agent ADK Architecture with Flash vs. Pro Routing
+
+Not every task in a semantic layer needs the heaviest reasoning model. In [`agents/agent.py`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/agent.py) and [`agents/config.py`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/config.py), we split responsibilities across four specialized ADK `LlmAgent` instances routed between **Gemini 2.5 Flash** and **Gemini 2.5 Pro**:
+
+```mermaid
+flowchart TD
+    User["Business User / Data Steward"] --> Coord["semantic_coordinator<br/>(gemini-2.5-flash)<br/>Intent Router & Session State"]
+    Coord -->|CURATE_OKF| Curator["okf_curator_agent<br/>(gemini-2.5-pro)<br/>OKF YAML+MD Synthesis"]
+    Coord -->|AUDIT_CONFLICTS| Validator["conflict_validator_agent<br/>(gemini-2.5-flash)<br/>Schema & Conflict Audit"]
+    Coord -->|QUERY_KPI| Query["governed_query_agent<br/>(gemini-2.5-pro)<br/>Progressive Disclosure NL2SQL"]
+    Curator --> Callbacks["ADK before_tool / after_tool Callbacks<br/>HITL Stop + PII Scrubber + OTel Spans"]
+    Validator --> Callbacks
+    Query --> Callbacks
+    Callbacks --> OKF[("okf_bundle/<br/>index.md -> metrics/ & tables/")]
+    Callbacks --> DB[("Warehouse<br/>BigQuery / SQLite")]
+```
+
+| Agent | Model | Responsibility |
+| :--- | :--- | :--- |
+| `semantic_coordinator` | `gemini-2.5-flash` | Root intent router (`CURATE_OKF`, `AUDIT_CONFLICTS`, `QUERY_KPI`) and session coordination |
+| `okf_curator_agent` | `gemini-2.5-pro` | Synthesizes warehouse DDL and departmental policy docs into OKF YAML+Markdown concepts and rebuilds `index.md` |
+| `conflict_validator_agent` | `gemini-2.5-flash` | Validates OKF frontmatter schemas, flags cross-department KPI formula conflicts, and dry-runs certified SQL |
+| `governed_query_agent` | `gemini-2.5-pro` | Traverses `index.md` → concept `.md` to answer business questions with citations, trust-tier checks, and strict refusals |
+
+Every agent shares a central system constitution defined in [`agents/prompts/constitution.py`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/prompts/constitution.py) that mandates progressive disclosure, explicit citations (`[concept_id | trust_tier | path]`), and mandatory refusal when no verified OKF concept exists.
+
+---
+
+### Step 3: Build Strictly-Typed OKF Tools with Guided Error Recovery
+
+Tool interfaces are where semantic guarantees become executable code. In [`agents/tools/okf_tools.py`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/tools/okf_tools.py), every tool uses strict **Pydantic v2** schemas (`ConfigDict(extra="forbid")`), enforces path-traversal protection and read-only `SELECT`/`WITH` SQL execution, and returns a structured `ToolErrorRecovery` payload on failure:
+
+* `validate_okf_concept_frontmatter` — Validates YAML frontmatter against the OKF v0.2/v0.3 contract and verifies SQL safety.
+* `detect_kpi_formula_conflict` — Groups metrics by `canonical_name` and surfaces divergent formulas across departments with severity and resolution guidance.
+* `query_okf_progressive_disclosure` — Parses `index.md` first, loads only matching concepts, prioritizes `certified` definitions, and returns `NO_VERIFIED_OKF_CONCEPT` when no governed match exists.
+* `dry_run_certified_kpi_sql` — Executes certified SQL in read-only mode against the warehouse and blocks uncertified `draft` execution for executive queries.
+* `curate_okf_concept_document`, `rebuild_okf_index`, and `approve_kpi_resolution_proposal` — Governed write tools protected by Human-in-the-Loop callbacks.
+
+When a tool fails — whether due to a missing file, an uncertified metric, or a blocked write — it tells the agent *why* and *what to call next* via `actionable_fix_hints` and `suggested_next_tool`, without exposing raw SQL engine internals.
+
+---
+
+### Step 4: Enforce Human-in-the-Loop (HITL) Governance & Guardrails
+
+Autonomous agents should be able to *propose* OKF updates, but a Data Steward must approve changes to certified enterprise definitions. In [`agents/plugins/guardrails.py`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/plugins/guardrails.py), we attach an ADK `before_tool_callback` across all agents:
 
 ```python
+HITL_PROTECTED_TOOLS = frozenset({
+    "curate_okf_concept_document",
+    "rebuild_okf_index",
+    "approve_kpi_resolution_proposal",
+})
+
 if tool_name in HITL_PROTECTED_TOOLS:
     approved = bool(args.get("hitl_approved", False))
     token = str(args.get("steward_approval_token") or "").strip()
@@ -94,60 +141,50 @@ if tool_name in HITL_PROTECTED_TOOLS:
         }
 ```
 
-### 3. Guided Error Recovery on Every Tool
-When a tool encounters an invalid path, missing concept, uncertified metric, or unsafe SQL statement, it returns a structured `ToolErrorRecovery` payload with `error_code`, `actionable_fix_hints`, and `suggested_next_tool` — allowing the calling agent to self-correct cleanly without leaking raw database internals.
-
-### 4. Bounded Context, Persistent Memory & Async Consolidation
-Long governance sessions can quickly bloat context windows. In `agents/memory/session_store.py`:
-* **`SlidingWindowCompactor`** folds evicted turns into a rolling summary while preserving pinned Data Steward decisions.
-* **`PersistentOKFSessionStore`** persists session state and token-vector semantic memories in SQLite (with native ADK `DatabaseSessionService` support).
-* **`asyncio.create_task()`** consolidates semantic memories asynchronously in the background so user latency stays low.
-
-### 5. Intent-vs.-Outcome Structured Logs, OpenTelemetry & PII Redaction
-In enterprise environments, you need to prove *what the agent intended to do*, *what actually happened*, and *that no customer PII leaked into telemetry*.
-
-* Every tool call emits a `structlog` JSON `tool.intent` event in `before_tool_callback` and a `tool.outcome` event (with `intent_outcome_match` and `latency_ms`) in `after_tool_callback`, automatically correlated with OpenTelemetry `trace_id` and `span_id`.
-* A `PIIScrubber` processor redacts emails, SSNs, phone numbers, credit cards, IPv4 addresses, and API keys **before** any text reaches logs, span attributes, or persistent memory.
+The same guardrails layer also includes:
+* **Prompt & SQL injection detection** before model/tool execution.
+* **Self-evaluation grounding checks** (`verify_grounded_response`) verifying that every analytical response includes either an OKF citation (`[concept_id | trust_tier | path]`) or an explicit `REFUSAL [NO_VERIFIED_OKF_CONCEPT]`.
+* **PII redaction (`PIIScrubber`)** scrubbing emails, SSNs, phone numbers, credit cards, IPv4 addresses, and API keys *before* anything is written to logs, traces, or memory.
 
 ---
 
-## Watch the End-to-End Demo
+### Step 5: Add Bounded Memory, Intent-vs.-Outcome Logging, and OpenTelemetry
 
-> 🎬 **Demo Video:** [`docs/assets/okf_semantic_guardian_demo.mp4`](assets/okf_semantic_guardian_demo.mp4)
+Production enterprise agents need memory that scales and observability you can audit:
 
-In under 60 seconds, the demo walks through:
-1. Validating all 8 synthetic OKF v0.3 metric & table concepts.
-2. Detecting cross-department **Net Margin** and **Active Customer** conflicts (Finance vs. Marketing).
-3. Answering a governed **Net Margin** query (`0.5538`) with citations while redacting user PII (`[REDACTED_EMAIL]`, `[REDACTED_SSN]`).
-4. Refusing an unverified **LTV** query instead of hallucinating SQL.
-5. Triggering the **HITL** write stop on an unapproved KPI curation attempt.
-6. Running the 18-case golden evaluation suite (`pytest evals/golden_kpi_eval.py -v`).
+* **Context & Memory ([`agents/memory/session_store.py`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/memory/session_store.py)):** Combines a `SlidingWindowCompactor` (folding evicted turns into a rolling summary while preserving pinned steward decisions), a persistent SQLite + cosine-vector memory store (plus ADK `DatabaseSessionService`), and non-blocking background consolidation via `asyncio.create_task()`.
+* **Structured Telemetry ([`agents/observability/telemetry.py`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/observability/telemetry.py)):** Uses `structlog` JSON logging paired with **OpenTelemetry** (`TracerProvider`, spans, `trace_id`/`span_id` correlation). Every tool invocation emits an `intended_action` event before execution and an `actual_outcome` event afterward (with `intent_outcome_match` and `latency_ms`), all passed through `PIIScrubber`.
 
 ---
 
-## Try It Locally or Deploy to Google Cloud
+### Step 6: Validate with Golden Evals and Deploy via Terraform + ADK CLI
 
-Clone the repository and run the entire synthetic workflow locally — no API key required for the offline demo and golden test suite:
+Before shipping a semantic agent to production, test its governance boundaries deterministically. The repository includes an 18-case golden evaluation suite in [`evals/golden_kpi_eval.py`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/evals/golden_kpi_eval.py) and [`evals/golden_dataset.json`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/evals/golden_dataset.json) covering KPI conflict audits, certified NL2SQL accuracy, unverified-metric refusals, HITL write blocks, history compaction, PII redaction, and fail-closed Secret Manager resolution.
+
+Clone the repository and run everything locally — the synthetic warehouse and evaluation suite run completely offline:
 
 ```bash
+git clone https://github.com/nkjaiswa2022/okf-semantic-guardian-adk.git
+cd okf-semantic-guardian-adk
+
 uv venv .venv && source .venv/bin/activate
 uv pip install -e ".[dev]"
 
-# Seed the synthetic warehouse & run the end-to-end demo
+# Seed the synthetic SQLite warehouse and run the 18-case golden evaluation suite
 python -m data.synthetic.seed_warehouse
-python -m scripts.run_demo
-
-# Run all 18 golden governance & NL2SQL tests
 pytest evals/golden_kpi_eval.py -v
 ```
 
-When you are ready to run live Gemini-backed sessions or deploy to Google Cloud Run / Vertex AI Agent Engine using the included Terraform IaC (`terraform/main.tf`) and Secret Manager bindings:
+When you are ready to run live Gemini-backed sessions or deploy to Google Cloud using the included Terraform IaC ([`terraform/main.tf`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/terraform/main.tf)) with Secret Manager and least-privilege IAM:
 
 ```bash
-# Local ADK Web UI
+# Provision Cloud Run, Secret Manager, GCS OKF bucket, and least-privilege IAM
+cd terraform && terraform init && terraform apply
+
+# Launch the interactive ADK Web UI locally
 adk web --host 127.0.0.1 --port 8000 .
 
-# Deploy to Cloud Run
+# Deploy to Cloud Run or Vertex AI Agent Engine
 adk deploy cloud_run \
   --project="${GCP_PROJECT_ID}" \
   --region="${GCP_REGION:-us-central1}" \
@@ -158,8 +195,11 @@ adk deploy cloud_run \
 
 ---
 
-## Takeaways
+## Key Takeaways
 
-Building trustworthy enterprise data agents isn't just about writing a better system prompt — it requires **governed semantic artifacts (OKF)**, **specialized multi-agent routing (ADK + Gemini Flash/Pro)**, **deterministic HITL and security callbacks**, and **PII-safe observability**.
+If you want AI agents to answer enterprise business questions reliably, treat your semantic layer as **governed, agent-native code**:
+1. **Adopt OKF** to store metrics, table metadata, trust tiers, and freshness SLAs in git-versioned Markdown+YAML bundles traversed via `index.md`.
+2. **Separate routing, auditing, curation, and querying** across Flash and Pro models in Google ADK.
+3. **Enforce HITL write stops, read-only SQL, PII redaction, and intent-vs.-outcome tracing** deterministically at the tool callback boundary rather than hoping prompts alone will hold.
 
-Explore the full open-source repository, try adding your own OKF metric concepts, and let us know how you are governing enterprise analytics with Google ADK in the Google Cloud Community!
+Explore the complete source code in [`nkjaiswa2022/okf-semantic-guardian-adk`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk), extend [`okf_bundle/`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/tree/main/okf_bundle) with your own domain metrics, and share how you are applying OKF and ADK to enterprise data governance in the Google Cloud Community.
