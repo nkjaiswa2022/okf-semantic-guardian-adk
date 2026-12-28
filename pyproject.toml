@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "okf-semantic-guardian"
+version = "0.1.0"
+description = "OKF Semantic Guardian — Multi-agent Google ADK system for enterprise KPI governance, conflict detection, and grounded analytics via Open Knowledge Format (OKF)."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "OKF Semantic Guardian Contributors" }]
+dependencies = [
+    "google-adk>=1.0.0",
+    "google-genai>=1.0.0",
+    "pydantic>=2.7.0",
+    "pyyaml>=6.0.1",
+    "structlog>=24.1.0",
+    "opentelemetry-api>=1.25.0",
+    "opentelemetry-sdk>=1.25.0",
+    "opentelemetry-exporter-otlp>=1.25.0",
+    "google-cloud-secret-manager>=2.20.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.7",
+    "ruff>=0.5.0",
+]
+video = [
+    "pillow>=10.0.0",
+    "imageio[ffmpeg]>=2.34.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agents*", "evals*", "scripts*", "data*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["evals", "tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]

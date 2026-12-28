@@ -1,0 +1,5 @@
+project_id               = "your-gcp-project-id"
+region                   = "us-central1"
+service_name             = "okf-semantic-guardian"
+gemini_api_key_secret_id = "okf-guardian-gemini-api-key"
+container_image          = "us-central1-docker.pkg.dev/your-gcp-project-id/okf-semantic-guardian/agent:latest"
