@@ -1,8 +1,8 @@
 # Grounding Enterprise AI Agents with the Open Knowledge Format (OKF), Gemini 4, and Google ADK
 
-*Why the agentic semantic layer needs git-native, progressively disclosed knowledge — how OKF compares to existing semantic layers, where it integrates natively on Google Cloud, and how to build a multi-agent KPI guardian with Google ADK.*
+*Why the agentic semantic layer needs git-native, progressively disclosed knowledge — how OKF compares to existing semantic layers, how it fits alongside Google Cloud Knowledge Catalog, and how to build a multi-agent KPI guardian with Google ADK.*
 
-**Tags:** `Google Cloud`, `Open Knowledge Format`, `Agent Development Kit`, `Gemini 4`, `Semantic Layer`, `Data Governance`, `NL2SQL`
+**Tags:** `Google Cloud`, `Open Knowledge Format`, `Knowledge Catalog`, `Agent Development Kit`, `Gemini 4`, `Semantic Layer`, `Data Governance`, `NL2SQL`
 
 ---
 
@@ -24,88 +24,94 @@ Point a standard Natural-Language-to-SQL (NL2SQL) agent at raw DDL (`dim_custome
 
 ## Enter the Open Knowledge Format (OKF): A Semantic Layer Built for Agents
 
-The [Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format) is an open, vendor-neutral specification introduced by Google Cloud for packaging enterprise catalog metadata, business metrics, and operational context specifically for AI agents.
+The [Open Knowledge Format (OKF)](https://github.com/GoogleCloudPlatform/open-knowledge-format) is an open, vendor-neutral specification introduced by Google Cloud to formalize the "LLM-wiki" pattern — packaging enterprise catalog metadata, business metrics, data contracts, and operational context specifically for AI agents.
 
-Instead of hiding semantics in opaque databases or scattering them across unstructured vector chunks, OKF represents knowledge as a **git-native bundle of Markdown files with structured YAML frontmatter**.
+Instead of hiding semantics in opaque databases or scattering them across unstructured vector chunks, OKF represents knowledge as a **git-native bundle of plain Markdown files with structured YAML frontmatter**.
 
 ### Four Reasons OKF Matters for the Agentic Semantic Layer
 
 1. **Progressive Disclosure via `index.md`:** Rather than stuffing hundreds of table schemas and metric definitions into a prompt window, an agent inspects a lightweight `index.md` entry point first and opens only the specific `metrics/*.md` or `tables/*.md` concepts relevant to the question. This keeps context windows small, deterministic, and cost-efficient.
 2. **Traversable Graphs Over Blind Vector Chunks:** Every OKF concept explicitly links to its underlying source tables, owner, and related definitions. Agents intentionally *traverse* the semantic graph (`index.md` → metric concept → source table concept) instead of relying on fuzzy similarity search.
 3. **Trust Tiers & Freshness as First-Class Metadata:** OKF frontmatter encodes governance directly alongside the formula — `trust_tier` (`certified`, `draft`, `deprecated`), `owner`, `freshness_sla_hours`, and `last_verified_at`. An agent can deterministically distinguish a CFO-certified KPI from an unreviewed departmental draft.
-4. **Metadata-as-Code & Vendor Neutrality:** Because OKF bundles are plain text, they live in Git alongside your pipelines and Terraform, go through pull-request reviews, and work natively with any agent framework — including Google's Agent Development Kit (ADK).
+4. **Metadata-as-Code & Vendor Neutrality:** Because OKF bundles are just plain files in Git, they go through pull-request reviews alongside code and work natively with any agent framework — including Google's Agent Development Kit (ADK) — with zero SDK or runtime lock-in.
 
 ---
 
 ## How OKF Compares to Other Semantic Layers
 
-A common question from data platform teams is: *"We already use LookML, dbt Semantic Layer, or Dataplex — why do we need OKF?"*
+A common question from data platform teams is: *"We already use LookML, dbt Semantic Layer, or Google Cloud Knowledge Catalog — where does OKF fit?"*
 
-The short answer: **OKF does not replace your BI query engine or enterprise catalog — it serves as the lightweight, agent-native consumption and governance layer on top of them.**
+The short answer: **OKF is an open, file-based knowledge specification designed for agents — it complements BI/transformation semantic layers and integrates natively with Google Cloud Knowledge Catalog.**
 
-| Capability | Open Knowledge Format (OKF) | BI Semantic Layers (LookML / Cube) | Transformation Semantic Layers (dbt MetricFlow) | Enterprise Data Catalogs (Dataplex / Collibra) | Traditional Vector RAG |
+| Capability | Open Knowledge Format (OKF) | Google Cloud Knowledge Catalog *(formerly Dataplex Universal Catalog)* | BI Semantic Layers (LookML / Cube) | Transformation Semantic Layers (dbt MetricFlow) | Traditional Vector RAG |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Primary Consumer** | AI Agents & Humans (Git-native) | BI Dashboards & Explores | Analytics Engineers & SQL Pipelines | Data Stewards & Governance Teams | Unstructured Q&A Bots |
-| **Storage Format** | Plain Markdown + YAML Frontmatter | Proprietary DSL / YAML + Query Server | YAML + Jinja / MetricFlow Engine | Managed Graph DB + REST/gRPC APIs | Chunked Vector Embeddings |
-| **Progressive Disclosure** | Native (`index.md` → concept `.md`) | Requires custom API wrappers | Requires manifest parsing | Requires multi-hop API queries | Top-K similarity chunks (no graph guarantees) |
-| **Narrative & Policy Context** | First-class Markdown body alongside SQL | Limited field descriptions | Short descriptions only | Glossary entries separated from SQL | Unstructured prose without schema contracts |
-| **Trust Tier & Refusal Semantics** | Built into YAML (`certified` / `draft` / `deprecated`) | Implicit in curated explores | Implicit in verified models | Custom tags / aspects | None |
-| **Runtime Lock-in** | Zero (plain files read by any agent) | Tied to BI query runtime | Tied to dbt / MetricFlow runtime | Tied to catalog APIs | Tied to embedding model & vector DB |
-
-**Best-practice pattern:** Keep your authoritative transformations in **dbt / BigQuery** and your enterprise inventory in **Dataplex Universal Catalog**, then **compile or sync curated metric/table definitions into an OKF bundle** so your AI agents consume clean, version-controlled, progressively disclosed knowledge without fighting proprietary APIs or blowing up token budgets.
+| **Primary Role** | Portable, git-native knowledge bundle for AI agents & humans | Managed enterprise context engine & unified governance graph on GCP | BI dashboards, explores & governed SQL generation | Analytics engineering & metric definitions in SQL pipelines | Unstructured document Q&A |
+| **Storage & Access** | Plain Markdown + YAML frontmatter (`index.md` + `*.md`) | Managed cloud graph + hybrid semantic search + **MCP servers** (natively supports OKF) | Proprietary DSL / YAML + BI query server | YAML + Jinja / MetricFlow runtime | Chunked vector embeddings |
+| **Progressive Disclosure** | Native (`index.md` → concept `.md`) | Native semantic search & MCP tool retrieval | Requires custom API wrappers | Requires manifest parsing | Top-K similarity chunks (no graph guarantees) |
+| **Narrative & Policy Context** | First-class Markdown body alongside SQL | Unifies technical metadata, lineage, glossaries, PDFs & OKF concepts | Limited field descriptions | Short descriptions only | Unstructured prose without schema contracts |
+| **Trust Tier & Refusal Semantics** | Built into YAML (`certified` / `draft` / `deprecated`) | Governed aspects, data quality scores & native `okf` AspectType | Implicit in curated explores | Implicit in verified models | None |
+| **Portability / Lock-in** | Zero (runs locally, in CI, multi-cloud, or air-gapped) | Managed GCP platform (connects to BigQuery, Looker, dbt, Snowflake, Databricks) | Tied to BI query runtime | Tied to dbt / MetricFlow runtime | Tied to embedding model & vector DB |
 
 ---
 
-## Where OKF Integrates Natively on Google Cloud & How to Use It in ADK
+## How OKF Fits Natively with Google Cloud Knowledge Catalog & ADK
 
-Because OKF is file-based and open, it slots cleanly into a modern Google Cloud data & AI stack:
+**Google Cloud Knowledge Catalog** (formerly *Dataplex Universal Catalog*) is Google Cloud's unified, Gemini-powered context engine for data and AI assets. Crucially, **Knowledge Catalog natively supports OKF** — which means you do *not* extract OKF out of Knowledge Catalog just to feed an agent.
+
+Instead, teams adopt one of **three clean architectural patterns** depending on their environment:
 
 ```mermaid
 flowchart LR
-    subgraph Governance["GCP Data & Metadata Sources"]
-        BQ["BigQuery<br/>Tables & Certified SQL"]
-        DP["Dataplex Universal Catalog<br/>Glossary, Lineage & Aspects"]
-        GIT["Git Repo / Cloud Build<br/>PR-Reviewed OKF Bundle"]
+    subgraph Authoring["1. Authoring & Sources"]
+        GIT["Git-Native OKF Bundle<br/>index.md + metrics/*.md"]
+        BQ["BigQuery / Looker / dbt<br/>Technical Metadata & Lineage"]
     end
 
-    subgraph Storage["OKF Bundle Distribution"]
-        GCS["Cloud Storage (Versioned)<br/>okf_bundle/index.md + *.md"]
+    subgraph OptionA["Pattern A & B: Managed GCP Enterprise Context"]
+        KC["Google Cloud Knowledge Catalog<br/>(Native OKF Support + MCP Server)<br/>EntryGroup / okf-bundle / okf AspectType"]
+    end
+
+    subgraph OptionC["Pattern C: Parallel / Standalone OKF"]
+        GCS["Git Repo / Versioned Cloud Storage<br/>Portable OKF Bundle"]
     end
 
     subgraph Runtime["Google ADK Agent Runtime (Cloud Run / Vertex AI Agent Engine)"]
         ADK["ADK Multi-Agent System<br/>Gemini 4 Neon + Gemini 4 Carbon"]
-        SM["Secret Manager<br/>API Keys & Credentials"]
-        OBS["Cloud Trace & Cloud Logging<br/>OpenTelemetry + JSON Audit"]
+        SM["Secret Manager"]
+        OBS["Cloud Trace & Cloud Logging<br/>(OpenTelemetry + JSON Audit)"]
     end
 
-    BQ --> GIT
-    DP --> GIT
+    GIT -->|"Metadata-as-Code push (kcmd)"| KC
+    BQ --> KC
     GIT --> GCS
-    GCS --> ADK
-    BQ <-->|Read-Only Dry Run| ADK
+    KC <-->|"Native MCP / API (Direct Plug-in)"| ADK
+    GCS <-->|"Progressive Disclosure Tools"| ADK
     SM --> ADK
     ADK --> OBS
 ```
 
-### Native GCP Integration Points
-1. **Dataplex Universal Catalog → OKF Sync:** Export certified Dataplex Business Glossary terms, data quality scores, and table aspects into OKF YAML frontmatter (`trust_tier`, `owner`, `freshness_sla_hours`) via scheduled Cloud Run jobs or GitHub Actions.
-2. **BigQuery Execution Plane:** Store BigQuery-compatible `certified_sql` inside OKF `metrics/*.md` concepts, then run read-only `dry_run` / `SELECT` execution via a least-privilege BigQuery reader service account (`roles/bigquery.jobUser` + `roles/bigquery.dataViewer`).
-3. **Cloud Storage (Versioned Bucket):** Publish tagged OKF bundles to a versioned GCS bucket (with uniform bucket-level access and public access prevention enforced) so ADK agents on Cloud Run or Vertex AI Agent Engine always read an immutable, auditable snapshot.
-4. **Vertex AI Model Routing (Gemini 4 Series):** Route high-frequency coordination and validation to **Gemini 4 Neon (`gemini-4-neon`)** and complex synthesis / NL2SQL reasoning to **Gemini 4 Carbon (`gemini-4-carbon`)** via Vertex AI (`GOOGLE_GENAI_USE_VERTEXAI=TRUE`).
-5. **Secret Manager & Cloud Trace / Cloud Logging:** Inject credentials exclusively via GCP Secret Manager bindings and export OpenTelemetry spans + `structlog` JSON intent-vs.-outcome logs directly to Cloud Trace and Cloud Logging.
+### Choosing the Right Pattern for Your ADK Agent
 
-### Wiring OKF into an ADK Agent (4 Building Blocks)
-To use an OKF bundle inside any Google ADK agent:
-1. **System Constitution (`instruction`):** Instruct the `LlmAgent` to always traverse `index.md` before opening concept files, enforce `trust_tier == "certified"`, and refuse when no verified concept exists.
-2. **Progressive Disclosure Tools (`tools=[...]`):** Register strictly typed Python functions (`query_okf_progressive_disclosure`, `validate_okf_concept_frontmatter`, `detect_kpi_formula_conflict`, `dry_run_certified_kpi_sql`) with Pydantic v2 I/O schemas.
-3. **Governance Callbacks (`before_tool_callback` / `after_tool_callback`):** Intercept mutating OKF tools for Human-in-the-Loop (HITL) approval, scrub PII, and emit intent-vs.-outcome OTel telemetry.
-4. **Persistent Sessions (`DatabaseSessionService`):** Pair ADK's session service with sliding-window compaction and async background memory consolidation.
+1. **Pattern A — Plug Your ADK Agent Directly into Knowledge Catalog (Enterprise GCP Default):**
+   If your organization already uses **Google Cloud Knowledge Catalog**, you can plug your ADK agent directly into Knowledge Catalog via its **Model Context Protocol (MCP) server** or hybrid semantic search APIs. Because Knowledge Catalog already unifies BigQuery schemas, LookML/dbt semantics, lineage, business glossaries, and native OKF concepts, there is no reason to export OKF files back out of it.
+2. **Pattern B — Metadata-as-Code: Author OKF in Git, Push *Into* Knowledge Catalog (`kcmd`):**
+   Many engineering teams prefer authoring metric contracts, runbooks, and domain context as plain Markdown in Git with pull-request reviews. Using Google Cloud's Metadata-as-Code tooling (`kcmd`), you can push those OKF bundles directly *into* Knowledge Catalog — registering an `EntryGroup`, an `okf-bundle` `EntryType`, and an `okf` `AspectType` that maps YAML frontmatter fields into Knowledge Catalog's unified governance graph alongside automated technical metadata and lineage.
+3. **Pattern C — Standalone or Parallel OKF Bundles (Where Knowledge Catalog Isn't an Option):**
+   For local developer loops, offline CI/CD golden evaluations, multi-cloud or air-gapped environments, open-source projects, or domain teams operating in parallel before onboarding to a central catalog, ADK agents can consume an OKF bundle directly from Git or a versioned Cloud Storage bucket via progressive-disclosure tools.
+
+### Supporting GCP Services Around Either Pattern
+Regardless of whether your ADK agent reads from **Knowledge Catalog via MCP** or from a **standalone OKF bundle**:
+* **BigQuery:** Executes read-only `certified_sql` queries via a least-privilege reader service account.
+* **Vertex AI (Gemini 4 Series):** Routes high-frequency coordination and validation to **Gemini 4 Neon (`gemini-4-neon`)** and complex synthesis / NL2SQL reasoning to **Gemini 4 Carbon (`gemini-4-carbon`)**.
+* **Secret Manager:** Injects API keys and credentials with zero hardcoded secrets.
+* **Cloud Trace & Cloud Logging:** Captures OpenTelemetry spans and `structlog` JSON intent-vs.-outcome audit logs.
+* **Cloud Run / Vertex AI Agent Engine:** Hosts the ADK multi-agent service with authenticated ingress and autoscaling.
 
 ---
 
-## Step-by-Step Walkthrough: Building OKF Semantic Guardian
+## Step-by-Step Walkthrough: Building OKF Semantic Guardian (Pattern C Reference)
 
-To show all of these pieces working together end-to-end, we built [**OKF Semantic Guardian**](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk) — an open-source reference repository using Google ADK, the **Gemini 4 series**, and 100% synthetic enterprise warehouse data.
+To demonstrate a completely portable, self-contained reference implementation that anyone can clone and run offline (or push into Knowledge Catalog / deploy to Cloud Run), we built [**OKF Semantic Guardian**](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk) using Google ADK, the **Gemini 4 series**, and 100% synthetic enterprise warehouse data.
 
 ### Step 1: Structure Your OKF Knowledge Bundle
 
@@ -254,9 +260,9 @@ adk deploy cloud_run \
 
 ## Key Takeaways
 
-If you want AI agents to answer enterprise business questions reliably, treat your semantic layer as **governed, agent-native code**:
-1. **Adopt OKF alongside your existing catalog/BI tools** to expose metrics, table metadata, trust tiers, and freshness SLAs in git-versioned Markdown+YAML bundles traversed via `index.md`.
+If you want AI agents to answer enterprise business questions reliably, treat your semantic layer as **governed, agent-native knowledge**:
+1. **Use Google Cloud Knowledge Catalog directly** (via MCP or native APIs) when operating at enterprise GCP scale — and use **OKF** either as your git-native Metadata-as-Code authoring format pushed *into* Knowledge Catalog (`kcmd`), or in parallel / standalone wherever Knowledge Catalog isn't an option.
 2. **Route thoughtfully across the Gemini 4 series** in Google ADK — using `gemini-4-neon` for fast routing/auditing and `gemini-4-carbon` for complex curation and grounded NL2SQL.
-3. **Enforce HITL write stops, read-only SQL, PII redaction, and intent-vs.-outcome tracing** deterministically at the ADK callback boundary, backed by native GCP Secret Manager, Cloud Storage, BigQuery, and Cloud Trace.
+3. **Enforce HITL write stops, read-only SQL, PII redaction, and intent-vs.-outcome tracing** deterministically at the ADK callback boundary, backed by native GCP Secret Manager, BigQuery, and Cloud Trace.
 
-Explore the complete source code in [`nkjaiswa2022/okf-semantic-guardian-adk`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk), extend [`okf_bundle/`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/tree/main/okf_bundle) with your own domain metrics, and share how you are applying OKF and ADK to enterprise data governance in the Google Cloud Community.
+Explore the complete source code in [`nkjaiswa2022/okf-semantic-guardian-adk`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk), extend [`okf_bundle/`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/tree/main/okf_bundle) with your own domain metrics, and share how you are applying OKF, Knowledge Catalog, and ADK to enterprise data governance in the Google Cloud Community.
