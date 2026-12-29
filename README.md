@@ -22,18 +22,7 @@ Enterprise teams routinely define the same KPIs (e.g., **Net Margin**, **Active 
 
 ## Multi-Agent Architecture (ADK-Python)
 
-```mermaid
-flowchart TD
-    User["Business User / Data Steward"] --> Coord["semantic_coordinator<br/>(gemini-4-neon)<br/>Intent Router & Session State"]
-    Coord -->|CURATE_OKF| Curator["okf_curator_agent<br/>(gemini-4-carbon)<br/>OKF YAML+MD Synthesis"]
-    Coord -->|AUDIT_CONFLICTS| Validator["conflict_validator_agent<br/>(gemini-4-neon)<br/>Schema & Conflict Audit"]
-    Coord -->|QUERY_KPI| Query["governed_query_agent<br/>(gemini-4-carbon)<br/>Progressive Disclosure NL2SQL"]
-    Curator --> HITL["HITL before_tool_callback<br/>+ PII Scrubber + OTel Spans"]
-    Validator --> HITL
-    Query --> HITL
-    HITL --> OKF[("okf_bundle/<br/>index.md -> metrics/ & tables/")]
-    HITL --> DB[("Synthetic SQLite Warehouse<br/>enterprise_warehouse.sqlite")]
-```
+![OKF Semantic Guardian Multi-Agent ADK Topology](docs/assets/fig2_adk_multi_agent_architecture.png)
 
 | Agent | Model | Role & Responsibilities |
 | :--- | :--- | :--- |

@@ -60,35 +60,8 @@ The short answer: **OKF is an open, file-based knowledge specification designed 
 
 Instead, teams adopt one of **three clean architectural patterns** depending on their environment:
 
-```mermaid
-flowchart LR
-    subgraph Authoring["1. Authoring & Sources"]
-        GIT["Git-Native OKF Bundle<br/>index.md + metrics/*.md"]
-        BQ["BigQuery / Looker / dbt<br/>Technical Metadata & Lineage"]
-    end
-
-    subgraph OptionA["Pattern A & B: Managed GCP Enterprise Context"]
-        KC["Google Cloud Knowledge Catalog<br/>(Native OKF Support + MCP Server)<br/>EntryGroup / okf-bundle / okf AspectType"]
-    end
-
-    subgraph OptionC["Pattern C: Parallel / Standalone OKF"]
-        GCS["Git Repo / Versioned Cloud Storage<br/>Portable OKF Bundle"]
-    end
-
-    subgraph Runtime["Google ADK Agent Runtime (Cloud Run / Vertex AI Agent Engine)"]
-        ADK["ADK Multi-Agent System<br/>Gemini 4 Neon + Gemini 4 Carbon"]
-        SM["Secret Manager"]
-        OBS["Cloud Trace & Cloud Logging<br/>(OpenTelemetry + JSON Audit)"]
-    end
-
-    GIT -->|"Metadata-as-Code push (kcmd)"| KC
-    BQ --> KC
-    GIT --> GCS
-    KC <-->|"Native MCP / API (Direct Plug-in)"| ADK
-    GCS <-->|"Progressive Disclosure Tools"| ADK
-    SM --> ADK
-    ADK --> OBS
-```
+![OKF & Google Cloud Knowledge Catalog Integration Architecture](assets/fig1_gcp_knowledge_catalog_okf_architecture.png)
+*Figure 1 — Three production patterns for combining OKF, Google Cloud Knowledge Catalog, and Google ADK.*
 
 ### Choosing the Right Pattern for Your ADK Agent
 
@@ -151,18 +124,8 @@ Alongside this certified definition sits Marketing's competing [`net_margin_mark
 
 With earlier Gemini 2.5 models approaching end-of-life, modern production architectures should standardize on the **Gemini 4 series**. In [`agents/agent.py`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/agent.py) and [`agents/config.py`](https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/config.py), we split responsibilities across four specialized ADK `LlmAgent` instances routed between **Gemini 4 Neon (`gemini-4-neon`)** and **Gemini 4 Carbon (`gemini-4-carbon`)**:
 
-```mermaid
-flowchart TD
-    User["Business User / Data Steward"] --> Coord["semantic_coordinator<br/>(gemini-4-neon)<br/>Intent Router & Session State"]
-    Coord -->|CURATE_OKF| Curator["okf_curator_agent<br/>(gemini-4-carbon)<br/>OKF YAML+MD Synthesis"]
-    Coord -->|AUDIT_CONFLICTS| Validator["conflict_validator_agent<br/>(gemini-4-neon)<br/>Schema & Conflict Audit"]
-    Coord -->|QUERY_KPI| Query["governed_query_agent<br/>(gemini-4-carbon)<br/>Progressive Disclosure NL2SQL"]
-    Curator --> Callbacks["ADK before_tool / after_tool Callbacks<br/>HITL Stop + PII Scrubber + OTel Spans"]
-    Validator --> Callbacks
-    Query --> Callbacks
-    Callbacks --> OKF[("okf_bundle/<br/>index.md -> metrics/ & tables/")]
-    Callbacks --> DB[("Warehouse<br/>BigQuery / SQLite")]
-```
+![OKF Semantic Guardian Multi-Agent ADK Topology](assets/fig2_adk_multi_agent_architecture.png)
+*Figure 2 — Four-agent ADK topology with Gemini 4 Neon / Carbon routing, HITL callbacks, PII redaction, and OpenTelemetry tracing.*
 
 | Agent | Model | Responsibility |
 | :--- | :--- | :--- |

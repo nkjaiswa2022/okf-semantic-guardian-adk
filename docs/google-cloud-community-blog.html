@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grounding Enterprise AI Agents with OKF, Gemini 4, and Google ADK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:ital,wght@0,400;0,500;0,700;1,400&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --g-blue: #1a73e8;
+      --g-green: #1e8e3e;
+      --g-yellow: #f9ab00;
+      --g-red: #d93025;
+      --ink: #202124;
+      --sub-ink: #5f6368;
+      --border: #dadce0;
+      --surface: #f8f9fa;
+      --code-bg: #f1f3f4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 36px 20px 64px;
+      background-color: #f0f4f9;
+      color: var(--ink);
+      font-family: "Roboto", "Arial", sans-serif;
+      font-size: 11pt;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .gdoc-page {
+      max-width: 816px; /* US Letter width @ 96dpi */
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 64px 72px;
+      border-radius: 4px;
+      box-shadow: 0 1px 3px rgba(60, 64, 67, 0.15), 0 4px 12px rgba(60, 64, 67, 0.08);
+      border-top: 5px solid var(--g-blue);
+    }
+    .doc-meta {
+      font-family: "Google Sans", "Roboto", sans-serif;
+      font-size: 9.5pt;
+      color: var(--g-blue);
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: "Google Sans", "Arial", sans-serif;
+      font-size: 24pt;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink);
+      margin: 0 0 12px;
+    }
+    .subtitle {
+      font-family: "Roboto", "Arial", sans-serif;
+      font-size: 12.5pt;
+      font-style: italic;
+      color: var(--sub-ink);
+      margin: 0 0 18px;
+      line-height: 1.5;
+    }
+    .tags {
+      margin: 0 0 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tag {
+      display: inline-block;
+      font-family: "Google Sans", "Roboto", sans-serif;
+      font-size: 9pt;
+      font-weight: 500;
+      color: #1967d2;
+      background: #e8f0fe;
+      padding: 3px 10px;
+      border-radius: 12px;
+      margin: 0 6px 6px 0;
+    }
+    h2 {
+      font-family: "Google Sans", "Arial", sans-serif;
+      font-size: 16pt;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 32px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e8eaed;
+    }
+    h3 {
+      font-family: "Google Sans", "Arial", sans-serif;
+      font-size: 12.5pt;
+      font-weight: 700;
+      color: #174ea6;
+      margin: 22px 0 8px;
+    }
+    p { margin: 0 0 13px; }
+    ul, ol { margin: 0 0 14px; padding-left: 24px; }
+    li { margin-bottom: 6px; }
+    a { color: var(--g-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: "Roboto Mono", monospace;
+      font-size: 9.5pt;
+      background: var(--code-bg);
+      color: #1f1f1f;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--g-blue);
+      border-radius: 6px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      font-family: "Roboto Mono", monospace;
+      font-size: 9pt;
+      line-height: 1.5;
+    }
+    pre code { background: transparent; padding: 0; font-size: 9pt; }
+    .callout {
+      background: #e8f0fe;
+      border-left: 4px solid var(--g-blue);
+      padding: 14px 18px;
+      border-radius: 0 6px 6px 0;
+      margin: 18px 0;
+      font-size: 10.5pt;
+    }
+    .callout strong { color: #174ea6; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 22px;
+      font-size: 9.5pt;
+    }
+    th {
+      background: #e8f0fe;
+      color: #174ea6;
+      font-family: "Google Sans", "Arial", sans-serif;
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 10px;
+      border: 1px solid var(--border);
+    }
+    td {
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:nth-child(even) td { background: #fafbfc; }
+    figure {
+      margin: 22px 0;
+      text-align: center;
+    }
+    figure img {
+      max-width: 100%;
+      height: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(60, 64, 67, 0.12);
+    }
+    figcaption {
+      font-size: 9.5pt;
+      color: var(--sub-ink);
+      font-style: italic;
+      margin-top: 8px;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .gdoc-page { box-shadow: none; padding: 0; border-top: none; }
+    }
+  </style>
+</head>
+<body>
+  <article class="gdoc-page">
+    <div class="doc-meta">Google Cloud Community • Technical Blog Draft</div>
+    <h1>Grounding Enterprise AI Agents with the Open Knowledge Format (OKF), Gemini 4, and Google ADK</h1>
+    <p class="subtitle">Why the agentic semantic layer needs git-native, progressively disclosed knowledge — how OKF compares to existing semantic layers, how it fits alongside Google Cloud Knowledge Catalog, and how to build a multi-agent KPI guardian with Google ADK.</p>
+    <div class="tags">
+      <span class="tag">Google Cloud</span>
+      <span class="tag">Open Knowledge Format</span>
+      <span class="tag">Knowledge Catalog</span>
+      <span class="tag">Agent Development Kit</span>
+      <span class="tag">Gemini 4</span>
+      <span class="tag">Semantic Layer</span>
+      <span class="tag">Data Governance</span>
+    </div>
+
+    <h2>Why Enterprise Data Agents Still Hallucinate</h2>
+    <p>Most teams discover the same painful lesson when they connect an AI agent to an enterprise data warehouse: <strong>giving an LLM access to raw table schemas is not enough.</strong></p>
+    <p>Ask Finance and Marketing the same straightforward question — <em>"What is our Net Margin?"</em> or <em>"How many Active Customers do we have?"</em> — and you will routinely get conflicting answers:</p>
+    <ul>
+      <li><strong>Finance</strong> calculates <strong>Net Margin</strong> on completed orders after deducting discounts, refunds, and COGS, keeping marketing acquisition costs under OpEx.</li>
+      <li><strong>Marketing</strong> calculates <strong>Net Margin</strong> by subtracting allocated marketing CAC from gross revenue and COGS, without deducting discounts or refunds.</li>
+      <li><strong>Active Customer</strong> diverges just as sharply: Finance requires a completed purchase within the last 90 days (<code>is_churned = 0</code>), while Marketing counts any portal login in the last 30 days.</li>
+    </ul>
+    <p>Point a standard NL2SQL agent at raw DDL (<code>dim_customers</code>, <code>fact_orders</code>, <code>fact_subscriptions</code>) and two failure modes emerge immediately: <strong>silent KPI drift</strong> across departments and <strong>confident hallucination</strong> when asked about an uncertified metric.</p>
+
+    <h2>Enter the Open Knowledge Format (OKF): A Semantic Layer Built for Agents</h2>
+    <p>The <a href="https://github.com/GoogleCloudPlatform/open-knowledge-format">Open Knowledge Format (OKF)</a> is an open, vendor-neutral specification introduced by Google Cloud to formalize the "LLM-wiki" pattern — packaging enterprise catalog metadata, business metrics, data contracts, and operational context as a <strong>git-native bundle of plain Markdown files with structured YAML frontmatter</strong>.</p>
+    <ol>
+      <li><strong>Progressive Disclosure via <code>index.md</code>:</strong> Agents inspect a lightweight <code>index.md</code> entry point first and open only the specific <code>metrics/*.md</code> or <code>tables/*.md</code> concepts relevant to the question.</li>
+      <li><strong>Traversable Graphs Over Blind Vector Chunks:</strong> Every OKF concept explicitly links to its underlying source tables, owner, and related definitions, allowing deterministic traversal instead of fuzzy chunk retrieval.</li>
+      <li><strong>Trust Tiers &amp; Freshness as First-Class Metadata:</strong> Frontmatter encodes <code>trust_tier</code> (<code>certified</code>, <code>draft</code>, <code>deprecated</code>), <code>owner</code>, <code>freshness_sla_hours</code>, and <code>last_verified_at</code> directly alongside the formula.</li>
+      <li><strong>Metadata-as-Code &amp; Zero Lock-In:</strong> Plain files live in Git alongside pipelines and Terraform, go through pull-request reviews, and work natively with any agent framework including Google ADK.</li>
+    </ol>
+
+    <h2>How OKF Compares to Other Semantic Layers</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th>Open Knowledge Format (OKF)</th>
+          <th>Google Cloud Knowledge Catalog</th>
+          <th>BI Semantic Layers (LookML / Cube)</th>
+          <th>dbt MetricFlow</th>
+          <th>Vector RAG</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Primary Role</strong></td>
+          <td>Portable, git-native knowledge bundle for AI agents &amp; humans</td>
+          <td>Managed enterprise context engine &amp; unified governance graph</td>
+          <td>BI dashboards, explores &amp; governed SQL</td>
+          <td>Analytics engineering &amp; SQL metric pipelines</td>
+          <td>Unstructured document Q&amp;A</td>
+        </tr>
+        <tr>
+          <td><strong>Storage &amp; Access</strong></td>
+          <td>Markdown + YAML frontmatter (<code>index.md</code> + <code>*.md</code>)</td>
+          <td>Managed graph + hybrid search + <strong>MCP servers</strong> (native OKF support)</td>
+          <td>Proprietary DSL / YAML + query server</td>
+          <td>YAML + Jinja / MetricFlow runtime</td>
+          <td>Chunked vector embeddings</td>
+        </tr>
+        <tr>
+          <td><strong>Progressive Disclosure</strong></td>
+          <td>Native (<code>index.md</code> → concept <code>.md</code>)</td>
+          <td>Native semantic search &amp; MCP retrieval</td>
+          <td>Requires custom API wrappers</td>
+          <td>Requires manifest parsing</td>
+          <td>Top-K chunks (no graph guarantees)</td>
+        </tr>
+        <tr>
+          <td><strong>Trust Tier Semantics</strong></td>
+          <td>Built into YAML (<code>certified</code> / <code>draft</code> / <code>deprecated</code>)</td>
+          <td>Governed aspects, data quality &amp; native <code>okf</code> AspectType</td>
+          <td>Implicit in curated explores</td>
+          <td>Implicit in verified models</td>
+          <td>None</td>
+        </tr>
+        <tr>
+          <td><strong>Portability</strong></td>
+          <td>Zero lock-in (local, CI, multi-cloud, air-gapped)</td>
+          <td>Managed GCP (connects BigQuery, Looker, dbt, Snowflake, Databricks)</td>
+          <td>Tied to BI runtime</td>
+          <td>Tied to dbt runtime</td>
+          <td>Tied to vector DB</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>How OKF Fits Natively with Google Cloud Knowledge Catalog &amp; ADK</h2>
+    <p><strong>Google Cloud Knowledge Catalog</strong> (formerly <em>Dataplex Universal Catalog</em>) is Google Cloud's unified, Gemini-powered context engine for data and AI assets. Crucially, <strong>Knowledge Catalog natively supports OKF</strong> — meaning you do <em>not</em> extract OKF out of Knowledge Catalog just to feed an agent.</p>
+    <figure>
+      <img src="assets/fig1_gcp_knowledge_catalog_okf_architecture.png" alt="OKF and Google Cloud Knowledge Catalog Integration Architecture" />
+      <figcaption>Figure 1 — Three production patterns for combining OKF, Google Cloud Knowledge Catalog, and Google ADK.</figcaption>
+    </figure>
+    <div class="callout">
+      <strong>Choosing the Right Pattern:</strong>
+      <strong>(A) Direct ADK → Knowledge Catalog</strong> via MCP/API when Knowledge Catalog is your enterprise context engine;
+      <strong>(B) Git OKF → Push into Knowledge Catalog (<code>kcmd</code>)</strong> for PR-reviewed Metadata-as-Code synced into Knowledge Catalog's <code>EntryGroup</code> / <code>okf-bundle</code> / <code>okf</code> AspectType; or
+      <strong>(C) Standalone / Parallel OKF</strong> in Git or Cloud Storage for local dev, offline CI golden evals, multi-cloud portability, or teams operating where Knowledge Catalog isn't an option.
+    </div>
+
+    <h2>Step-by-Step Walkthrough: Building OKF Semantic Guardian</h2>
+    <p>We built <a href="https://github.com/nkjaiswa2022/okf-semantic-guardian-adk"><strong>OKF Semantic Guardian</strong></a> as an open-source Pattern C reference implementation using Google ADK, the <strong>Gemini 4 series</strong>, and 100% synthetic enterprise warehouse data.</p>
+
+    <h3>1. Structure Your OKF Bundle</h3>
+    <p>Each KPI lives in <a href="https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/tree/main/okf_bundle"><code>okf_bundle/</code></a> under <a href="https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/okf_bundle/index.md"><code>index.md</code></a> with strict YAML frontmatter (see <a href="https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/okf_bundle/metrics/net_margin_finance.md"><code>metrics/net_margin_finance.md</code></a>):</p>
+    <pre><code>---
+okf_version: "0.3"
+concept_id: "metric.net_margin.finance"
+concept_type: "metric"
+canonical_name: "Net Margin"
+department: "Finance"
+trust_tier: "certified"
+owner: "finance-data-steward@acme-example.internal"
+freshness_sla_hours: 24
+source_tables: ["fact_orders"]
+formula_expression: "(SUM(gross_revenue - discount_amount - refund_amount) - SUM(cogs)) / NULLIF(SUM(gross_revenue - discount_amount - refund_amount), 0)"
+---</code></pre>
+
+    <h3>2. Design a 4-Agent ADK Topology with Gemini 4 Routing</h3>
+    <p>In <a href="https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/agent.py"><code>agents/agent.py</code></a> and <a href="https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/config.py"><code>agents/config.py</code></a>, we route fast coordination and validation to <strong>Gemini 4 Neon (<code>gemini-4-neon</code>)</strong> and deep curation &amp; NL2SQL reasoning to <strong>Gemini 4 Carbon (<code>gemini-4-carbon</code>)</strong>:</p>
+    <figure>
+      <img src="assets/fig2_adk_multi_agent_architecture.png" alt="OKF Semantic Guardian Multi-Agent ADK Topology" />
+      <figcaption>Figure 2 — Four-agent ADK topology with Gemini 4 Neon / Carbon routing, HITL callbacks, PII redaction, and OpenTelemetry tracing.</figcaption>
+    </figure>
+
+    <h3>3. Strictly-Typed Tools, HITL Guardrails &amp; Observability</h3>
+    <ul>
+      <li><strong>Pydantic v2 Tools (<a href="https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/tools/okf_tools.py"><code>agents/tools/okf_tools.py</code></a>):</strong> Enforces path-traversal protection, read-only SQL dry-runs, and structured <code>ToolErrorRecovery</code> hints on errors.</li>
+      <li><strong>HITL &amp; PII Guardrails (<a href="https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/plugins/guardrails.py"><code>agents/plugins/guardrails.py</code></a>):</strong> <code>before_tool_callback</code> blocks unapproved OKF writes until a Data Steward supplies approval; <code>PIIScrubber</code> masks emails, SSNs, phones, cards, and keys before storage.</li>
+      <li><strong>Bounded Memory &amp; OTel Telemetry (<a href="https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/memory/session_store.py"><code>session_store.py</code></a>, <a href="https://github.com/nkjaiswa2022/okf-semantic-guardian-adk/blob/main/agents/observability/telemetry.py"><code>telemetry.py</code></a>):</strong> Sliding-window compaction, async <code>asyncio.create_task()</code> memory writes, <code>structlog</code> JSON intent-vs.-outcome logs, and OpenTelemetry spans.</li>
+    </ul>
+
+    <h3>4. Run Golden Evals &amp; Deploy to Google Cloud</h3>
+    <pre><code>git clone https://github.com/nkjaiswa2022/okf-semantic-guardian-adk.git
+cd okf-semantic-guardian-adk
+uv venv .venv &amp;&amp; source .venv/bin/activate
+uv pip install -e ".[dev]"
+
+# Seed synthetic warehouse &amp; run 18 golden governance/NL2SQL tests
+python -m data.synthetic.seed_warehouse
+pytest evals/golden_kpi_eval.py -v
+
+# Deploy to Cloud Run via ADK CLI + Terraform Secret Manager IaC
+adk deploy cloud_run --project="${GCP_PROJECT_ID}" --region="us-central1" agents</code></pre>
+
+    <h2>Key Takeaways</h2>
+    <ol>
+      <li>Use <strong>Google Cloud Knowledge Catalog</strong> directly via MCP at enterprise GCP scale — and use <strong>OKF</strong> either as your git-native Metadata-as-Code format pushed into Knowledge Catalog (<code>kcmd</code>), or standalone/parallel where Knowledge Catalog isn't an option.</li>
+      <li>Route thoughtfully across the <strong>Gemini 4 series</strong> in ADK (<code>gemini-4-neon</code> for fast routing/auditing; <code>gemini-4-carbon</code> for curation and grounded NL2SQL).</li>
+      <li>Enforce HITL write stops, read-only SQL, PII redaction, and OpenTelemetry intent-vs.-outcome tracing deterministically at the ADK callback boundary.</li>
+    </ol>
+  </article>
+</body>
+</html>
