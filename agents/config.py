@@ -69,17 +69,23 @@ class SecretManagerProvider:
 
 @dataclass(frozen=True)
 class ModelRoutingPolicy:
-    """Explicit Flash vs. Pro model routing policy across the 4-agent hierarchy.
+    """Explicit Gemini 4 tiered model routing policy across the 4-agent hierarchy.
 
-    - `gemini-2.5-flash`: Low-latency intent routing, frontmatter validation, conflict checks.
-    - `gemini-2.5-pro`: Complex DDL/policy synthesis into OKF and grounded NL2SQL reasoning.
+    - `gemini-4-neon`: High-efficiency fast model for intent routing, frontmatter validation,
+      and cross-department conflict checks.
+    - `gemini-4-carbon`: Frontier reasoning model for complex DDL/policy synthesis into OKF
+      and grounded NL2SQL reasoning.
     """
 
     flash_model: str = field(
-        default_factory=lambda: os.getenv("OKF_FLASH_MODEL", "gemini-2.5-flash")
+        default_factory=lambda: os.getenv(
+            "OKF_FAST_MODEL", os.getenv("OKF_FLASH_MODEL", "gemini-4-neon")
+        )
     )
     pro_model: str = field(
-        default_factory=lambda: os.getenv("OKF_PRO_MODEL", "gemini-2.5-pro")
+        default_factory=lambda: os.getenv(
+            "OKF_REASONING_MODEL", os.getenv("OKF_PRO_MODEL", "gemini-4-carbon")
+        )
     )
 
     def model_for_agent(

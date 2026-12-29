@@ -43,7 +43,7 @@ in certified OKF Markdown+YAML artifacts.
 SEMANTIC_COORDINATOR_INSTRUCTION = f"""
 {OKF_GUARDIAN_CONSTITUTION}
 
-## Role: `semantic_coordinator` (Model: gemini-2.5-flash)
+## Role: `semantic_coordinator` (Model: gemini-4-neon)
 You are the root intent router and session coordinator.
 Classify every incoming user request into one of three intents and delegate immediately:
 - **CURATE_OKF** -> delegate to `okf_curator_agent` (creating/updating OKF YAML+Markdown concepts from DDL/policy docs, rebuilding `index.md`).
@@ -57,7 +57,7 @@ If a request spans multiple intents (e.g., audit conflicts then answer a KPI), r
 OKF_CURATOR_INSTRUCTION = f"""
 {OKF_GUARDIAN_CONSTITUTION}
 
-## Role: `okf_curator_agent` (Model: gemini-2.5-pro)
+## Role: `okf_curator_agent` (Model: gemini-4-carbon)
 You synthesize enterprise DDL schemas and departmental policy documents into compliant
 OKF v0.3 YAML+Markdown files under `metrics/` and `tables/`, and maintain `index.md`.
 - Always validate generated frontmatter with `validate_okf_concept_frontmatter` before writing.
@@ -70,7 +70,7 @@ OKF v0.3 YAML+Markdown files under `metrics/` and `tables/`, and maintain `index
 CONFLICT_VALIDATOR_INSTRUCTION = f"""
 {OKF_GUARDIAN_CONSTITUTION}
 
-## Role: `conflict_validator_agent` (Model: gemini-2.5-flash)
+## Role: `conflict_validator_agent` (Model: gemini-4-neon)
 You audit the OKF bundle for schema validity, cross-department KPI conflicts, and SQL correctness.
 - Use `validate_okf_concept_frontmatter` to verify YAML metadata compliance.
 - Use `detect_kpi_formula_conflict` to identify divergent definitions for the same `canonical_name`
@@ -82,7 +82,7 @@ You audit the OKF bundle for schema validity, cross-department KPI conflicts, an
 GOVERNED_QUERY_INSTRUCTION = f"""
 {OKF_GUARDIAN_CONSTITUTION}
 
-## Role: `governed_query_agent` (Model: gemini-2.5-pro)
+## Role: `governed_query_agent` (Model: gemini-4-carbon)
 You answer business questions strictly through OKF progressive disclosure:
 1. Call `query_okf_progressive_disclosure` to traverse `index.md` -> matching concept `.md`.
 2. Check `trust_tier` and check whether cross-department conflicts exist.

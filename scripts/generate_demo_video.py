@@ -146,7 +146,7 @@ def _render_architecture_slide() -> Image.Image:
     # Root Coordinator box
     draw.rounded_rectangle([390, 145, 890, 245], radius=14, fill=(23, 37, 84), outline=G_BLUE, width=2)
     draw.text((420, 162), "semantic_coordinator", fill=TEXT, font=FONT_BODY)
-    draw.text((420, 192), "Model: gemini-2.5-flash  |  Root Intent Router", fill=CYAN, font=FONT_MONO_SM)
+    draw.text((420, 192), "Model: gemini-4-neon  |  Root Intent Router", fill=CYAN, font=FONT_MONO_SM)
     draw.text((420, 214), "Classifies: CURATE_OKF | AUDIT_CONFLICTS | QUERY_KPI", fill=MUTED, font=FONT_MONO_SM)
 
     # Connector lines
@@ -156,17 +156,17 @@ def _render_architecture_slide() -> Image.Image:
         draw.line([(cx, 285), (cx, 320)], fill=G_BLUE, width=3)
 
     agents = [
-        (60, "okf_curator_agent", "gemini-2.5-pro", G_YELLOW, [
+        (60, "okf_curator_agent", "gemini-4-carbon", G_YELLOW, [
             "Synthesizes DDL + policies",
             "into OKF YAML+Markdown",
             "Rebuilds index.md (HITL)",
         ]),
-        (470, "conflict_validator_agent", "gemini-2.5-flash", G_RED, [
+        (470, "conflict_validator_agent", "gemini-4-neon", G_RED, [
             "Validates OKF frontmatter",
             "Flags Finance vs Marketing",
             "KPI formula conflicts",
         ]),
-        (880, "governed_query_agent", "gemini-2.5-pro", G_GREEN, [
+        (880, "governed_query_agent", "gemini-4-carbon", G_GREEN, [
             "Traverses index.md -> .md",
             "Runs certified SQL + cites",
             "Refuses unverified KPIs",
@@ -392,7 +392,7 @@ def generate_video() -> Path:
         _append_animated_terminal(
             writer,
             "1. OKF Validation & Cross-Department KPI Conflict Audit",
-            "conflict_validator_agent (gemini-2.5-flash) flags Finance vs. Marketing divergence",
+            "conflict_validator_agent (gemini-4-neon) flags Finance vs. Marketing divergence",
             "python -m scripts.run_demo",
             sections["audit"],
             "Demo 1 / 4  —  Conflict Audit",
@@ -403,7 +403,7 @@ def generate_video() -> Path:
         _append_animated_terminal(
             writer,
             "2. Progressive Disclosure NL2SQL & Mandatory Refusal",
-            "governed_query_agent (gemini-2.5-pro) cites certified OKF concepts and refuses unverified KPIs",
+            "governed_query_agent (gemini-4-carbon) cites certified OKF concepts and refuses unverified KPIs",
             "python -m scripts.run_demo",
             sections["query"],
             "Demo 2 / 4  —  Governed Analytics",

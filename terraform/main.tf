@@ -124,12 +124,12 @@ resource "google_cloud_run_v2_service" "okf_guardian_service" {
         value = var.region
       }
       env {
-        name  = "OKF_FLASH_MODEL"
-        value = "gemini-2.5-flash"
+        name  = "OKF_FAST_MODEL"
+        value = "gemini-4-neon"
       }
       env {
-        name  = "OKF_PRO_MODEL"
-        value = "gemini-2.5-pro"
+        name  = "OKF_REASONING_MODEL"
+        value = "gemini-4-carbon"
       }
       env {
         name  = "OTEL_SERVICE_NAME"

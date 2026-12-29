@@ -24,10 +24,10 @@ Enterprise teams routinely define the same KPIs (e.g., **Net Margin**, **Active 
 
 ```mermaid
 flowchart TD
-    User["Business User / Data Steward"] --> Coord["semantic_coordinator<br/>(gemini-2.5-flash)<br/>Intent Router & Session State"]
-    Coord -->|CURATE_OKF| Curator["okf_curator_agent<br/>(gemini-2.5-pro)<br/>OKF YAML+MD Synthesis"]
-    Coord -->|AUDIT_CONFLICTS| Validator["conflict_validator_agent<br/>(gemini-2.5-flash)<br/>Schema & Conflict Audit"]
-    Coord -->|QUERY_KPI| Query["governed_query_agent<br/>(gemini-2.5-pro)<br/>Progressive Disclosure NL2SQL"]
+    User["Business User / Data Steward"] --> Coord["semantic_coordinator<br/>(gemini-4-neon)<br/>Intent Router & Session State"]
+    Coord -->|CURATE_OKF| Curator["okf_curator_agent<br/>(gemini-4-carbon)<br/>OKF YAML+MD Synthesis"]
+    Coord -->|AUDIT_CONFLICTS| Validator["conflict_validator_agent<br/>(gemini-4-neon)<br/>Schema & Conflict Audit"]
+    Coord -->|QUERY_KPI| Query["governed_query_agent<br/>(gemini-4-carbon)<br/>Progressive Disclosure NL2SQL"]
     Curator --> HITL["HITL before_tool_callback<br/>+ PII Scrubber + OTel Spans"]
     Validator --> HITL
     Query --> HITL
@@ -37,10 +37,10 @@ flowchart TD
 
 | Agent | Model | Role & Responsibilities |
 | :--- | :--- | :--- |
-| `semantic_coordinator` | `gemini-2.5-flash` | Root router classifying intent (`CURATE_OKF`, `AUDIT_CONFLICTS`, `QUERY_KPI`) and managing session state |
-| `okf_curator_agent` | `gemini-2.5-pro` | Synthesizes synthetic DDL + policy docs into OKF YAML+Markdown concepts and rebuilds `index.md` (HITL-gated) |
-| `conflict_validator_agent` | `gemini-2.5-flash` | Validates OKF frontmatter schemas, flags cross-department KPI conflicts, and dry-runs certified SQL |
-| `governed_query_agent` | `gemini-2.5-pro` | Traverses `index.md` → concept `.md` to answer KPI questions with citations, trust-tier checks, and refusals |
+| `semantic_coordinator` | `gemini-4-neon` | Root router classifying intent (`CURATE_OKF`, `AUDIT_CONFLICTS`, `QUERY_KPI`) and managing session state |
+| `okf_curator_agent` | `gemini-4-carbon` | Synthesizes synthetic DDL + policy docs into OKF YAML+Markdown concepts and rebuilds `index.md` (HITL-gated) |
+| `conflict_validator_agent` | `gemini-4-neon` | Validates OKF frontmatter schemas, flags cross-department KPI conflicts, and dry-runs certified SQL |
+| `governed_query_agent` | `gemini-4-carbon` | Traverses `index.md` → concept `.md` to answer KPI questions with citations, trust-tier checks, and refusals |
 
 ---
 

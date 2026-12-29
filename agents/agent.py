@@ -3,11 +3,11 @@
 Exposes `root_agent` (`semantic_coordinator`) so the repository is immediately
 compatible with `adk web`, `adk run agents`, `adk eval`, and `adk deploy`.
 
-Multi-Agent Topology & Model Routing:
-- `semantic_coordinator` (gemini-2.5-flash): Root intent router & session manager.
-- `okf_curator_agent` (gemini-2.5-pro): Synthesizes DDL + policy docs into OKF YAML+Markdown.
-- `conflict_validator_agent` (gemini-2.5-flash): Validates frontmatter, detects KPI conflicts, dry-runs SQL.
-- `governed_query_agent` (gemini-2.5-pro): Progressive disclosure (`index.md` -> concept `.md`) analytics.
+Multi-Agent Topology & Model Routing (Gemini 4 Series):
+- `semantic_coordinator` (gemini-4-neon): Root intent router & session manager.
+- `okf_curator_agent` (gemini-4-carbon): Synthesizes DDL + policy docs into OKF YAML+Markdown.
+- `conflict_validator_agent` (gemini-4-neon): Validates frontmatter, detects KPI conflicts, dry-runs SQL.
+- `governed_query_agent` (gemini-4-carbon): Progressive disclosure (`index.md` -> concept `.md`) analytics.
 """
 
 from __future__ import annotations

@@ -154,10 +154,10 @@ def test_09_draft_concept_blocked_for_executive_sql_execution(
 
 def test_10_adk_multi_agent_hierarchy_and_flash_pro_routing() -> None:
     assert root_agent.name == "semantic_coordinator"
-    assert AGENT_REGISTRY["semantic_coordinator"].model == "gemini-2.5-flash"
-    assert AGENT_REGISTRY["conflict_validator_agent"].model == "gemini-2.5-flash"
-    assert AGENT_REGISTRY["okf_curator_agent"].model == "gemini-2.5-pro"
-    assert AGENT_REGISTRY["governed_query_agent"].model == "gemini-2.5-pro"
+    assert AGENT_REGISTRY["semantic_coordinator"].model == "gemini-4-neon"
+    assert AGENT_REGISTRY["conflict_validator_agent"].model == "gemini-4-neon"
+    assert AGENT_REGISTRY["okf_curator_agent"].model == "gemini-4-carbon"
+    assert AGENT_REGISTRY["governed_query_agent"].model == "gemini-4-carbon"
     assert len(root_agent.sub_agents) == 3
     assert "OKF v0.2 / v0.3" in OKF_GUARDIAN_CONSTITUTION
 
